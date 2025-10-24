@@ -1,3 +1,29 @@
+<?php
+    if (!isset($_SESSION['registrasi'])) {
+        $_SESSION['registrasi'] = [];
+    }
+
+    if (isset($_POST['submit'])) {
+        $NamaDepan = $_POST['nama_depan'];
+        $NamaBelakang = $_POST['nama_belakang'];
+        $Umur = $_POST['umur'];
+        $AsalKota = $_POST['asal_kota'];
+
+        $_SESSION['registrasi'][] = [
+            'nama_depan' => $NamaDepan,
+            'nama_belakang' => $NamaBelakang,
+            'umur' => $Umur,
+            'asal_kota' => $AsalKota
+        ];
+    }
+
+    if (isset($_GET['hapus'])) {
+        session_destroy();
+        header("Location: daftar.php");
+        exit;
+    }
+?>
+
 <html>
     <head>
         <title>::Data Registrasi::</title>
@@ -77,12 +103,60 @@
     </head>
     <body>
         <div class="container">
+
+            <?php
+                if(isset($_POST['submit']) && $Umur < 10){
+            ?>
+                    <div>
+                        <h2 style="text-align: center; color: #dc3545;">Error: Umur tidak valid</h2>
+                        <p style="text-align: center; color: #dc3545;">Umur harus 10 tahun atau lebih.</p>
+                        <div class="back-button">
+                            <a href="index.html">Kembali ke Form Registrasi</a>
+                        </div>
+                    </div>
+            <?php
+                    exit;
+                }
+            ?>
+
             <h1>Data Registrasi User</h1>
             
             <?php if (isset($_POST['submit'])): ?>
                 <div class="success-message">
                     Registrasi Berhasil!
                 </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Lengkap</th>
+                            <th>Umur</th>
+                            <th>Asal Kota</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                            $Nomor = 1;
+                            foreach ($_SESSION['registrasi'] as $data):
+                                $Umur = (int)$data['umur'];
+
+                                for ($i = 1; $i <= $Umur; $i++) {
+                                    if ($i % 2 == 0 && $i != 4 && $i != 8) {
+                        ?>
+                            <tr>
+                                <td><?php echo $i ?></td>
+                                <td><?php echo htmlspecialchars($NamaDepan . ' ' . $NamaBelakang); ?></td>
+                                <td><?php echo htmlspecialchars($Umur); ?></td>
+                                <td><?php echo htmlspecialchars($AsalKota); ?></td>
+                            </tr>
+                        <?php
+                                    }
+                                }
+                            endforeach;
+                        ?>
+                    </tbody>
+                </table>
                 
                 <div class="back-button">
                     <a href="index.html">Kembali ke Form Registrasi</a>
